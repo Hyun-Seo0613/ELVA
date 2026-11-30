@@ -1,62 +1,82 @@
-// 버튼을 누를 때마다 한 층씩 올라가거나 내려가도록 구현 
-// 20층보다 높이 올라갈 수 없다 
-// B5층보다 낮게 내려갈 수 없다
-// 0층은 존재하지 않는다.
-
 import './Building.css'
 import { useState } from 'react'
 
 function Building() {
-  const [currentFloor, setCurrentFloor] = useState(1)
   const floors = Array.from({ length: 26 }, (_, index) => 20 - index)
     .filter(floor => floor !== 0)
 
-  const elevators = Array.from({ length: 6 }, (_, index) => ({
-    id: index + 1,
-    currentFloor: index === 0? currentFloor : 1
+  // 수정: 엘리베이터 6대의 상태 관리
+  const [elevators, setElevators] = useState(
+    Array.from({ length: 6 }, (_, index) => ({
+      id: index + 1,
+      currentFloor: 1
+    }))
+  )
 
-  }))
+  // 수정: 상승 함수
+  function moveUp(id) {
+    setElevators(prevElevators =>
+      prevElevators.map(elevator => {
+        if (elevator.id !== id) {
+          return elevator
+        }
 
-  // 추가: 상승횟수
-  function moveUp() {
-    if (currentFloor === 20) {
-      return
-    }
+        if (elevator.currentFloor === 20) {
+          return elevator
+        }
 
-    if(currentFloor === -1) {
-      setCurrentFloor(1)
-    }else{
-      setCurrentFloor(currentFloor+1)
-    }
+        return {
+          ...elevator,
+          currentFloor: elevator.currentFloor === -1
+            ? 1
+            : elevator.currentFloor + 1
+        }
+      })
+    )
   }
 
-  //추가: 하강횟수
-  function moveDown() {
-    if (currentFloor === -5) {
-      return
-    }
+  // 수정: 하강 함수
+  function moveDown(id) {
+    setElevators(prevElevators =>
+      prevElevators.map(elevator => {
+        if (elevator.id !== id) {
+          return elevator
+        }
 
-    if(currentFloor === 1) {
-      setCurrentFloor(-1)
-    }else{
-      setCurrentFloor(currentFloor - 1)
-    }
+        if (elevator.currentFloor === -5) {
+          return elevator
+        }
+
+        return {
+          ...elevator,
+          currentFloor: elevator.currentFloor === 1
+            ? -1
+            : elevator.currentFloor - 1
+        }
+      })
+    )
   }
 
   return (
     <section className="building">
       <h2>Building Simulator</h2>
 
-      <div className='controls'>
-        <p>현재 위치: {currentFloor < 0 ? `B${Math.abs(currentFloor)}`: `${currentFloor}F`}</p>
+      {/* 수정: 엘리베이터별 조작 버튼 */}
+      <div className="controls">
+        {elevators.map(elevator => (
+          <div key={elevator.id}>
+            <p>E{elevator.id}</p>
 
-        <button onClick={moveUp}>▲ 상승</button>
-        <button onClick={moveDown}>▼ 하강</button>
+            <button onClick={() => moveUp(elevator.id)}>
+              ▲ 상승
+            </button>
 
-        {/* <button onClick={() => setCurrentFloor(19)}>19층 이동</button>
-        <button onClick={() => setCurrentFloor(1)}>1층 이동</button> */}
+            <button onClick={() => moveDown(elevator.id)}>
+              ▼ 하강
+            </button>
+          </div>
+        ))}
       </div>
-
 
       <div className="elevator-header">
         <span>FLOOR</span>
