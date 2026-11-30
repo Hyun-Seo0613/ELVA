@@ -1,0 +1,64 @@
+.building {
+  padding: 24px;
+}
+
+.building h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.elevator-header,
+.floor {
+  display: grid;
+  grid-template-columns: 60px repeat(6, minmax(0, 1fr));
+}
+
+.elevator-header {
+  background-color: #111827;
+  color: white;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 14px;
+}
+
+.floor-list {
+  border: 1px solid #d1d5db;
+  background-color: white;
+}
+
+.floor {
+  height: 40px;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.floor:last-child {
+  border-bottom: none;
+}
+
+.floor-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #374151;
+}
+
+.elevator-shaft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f4f6;
+  border-left: 1px solid #d1d5db;
+}
+
+.elevator-car {
+  width: 80%;
+  height: 80%;
+  background-color: #2563eb;
+  color: white;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}

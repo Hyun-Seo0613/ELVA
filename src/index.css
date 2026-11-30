@@ -1,0 +1,14 @@
+/*
+index.css : 프로젝트 전체에 공통으로 적용할 스타일을 작성하는 파일
+Global CSS
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
