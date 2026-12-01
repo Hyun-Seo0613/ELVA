@@ -10,7 +10,6 @@
 .elevator-header,
 .floor {
   display: grid;
-  /* 호출버튼이 들어갈 열도 추가 */
   grid-template-columns: 60px 60px repeat(6, minmax(0, 1fr));
 }
 
@@ -25,6 +24,9 @@
 .floor-list {
   border: 1px solid #d1d5db;
   background-color: white;
+
+  /* 추가 */
+  position: relative;
 }
 
 .floor {
@@ -32,7 +34,8 @@
   border-bottom: 1px solid #d1d5db;
 }
 
-.floor:last-child {
+/* 수정 */
+.floor:last-of-type {
   border-bottom: none;
 }
 
@@ -45,23 +48,67 @@
 }
 
 .elevator-shaft {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background-color: #f3f4f6;
   border-left: 1px solid #d1d5db;
 }
 
+/* 추가: 엘리베이터 이동 영역 */
+.elevator-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 120px;
+  right: 0;
+
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+
+  pointer-events: none;
+}
+
+/* 추가: 엘리베이터별 이동 통로 */
+.elevator-track {
+  position: relative;
+}
+
+/* 수정: 엘리베이터 위치 및 애니메이션 */
 .elevator-car {
+  position: absolute;
+  left: 10%;
+
   width: 80%;
-  height: 80%;
+  height: 32px;
+
   background-color: #2563eb;
   color: white;
   border-radius: 4px;
+
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
+
+  transition: top 0.5s linear;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.controls button {
+  padding: 8px 16px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background-color: #1d4ed8;
 }
 
 .call-info {

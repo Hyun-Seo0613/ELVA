@@ -1,9 +1,11 @@
 import './Building.css'
 import { useState, useEffect } from 'react'
 
-// 수정: 컴포넌트 외부로 이동
 const floors = Array.from({ length: 26 }, (_, index) => 20 - index)
   .filter(floor => floor !== 0)
+
+// 추가: 한 층의 높이
+const FLOOR_HEIGHT = 40
 
 function Building() {
   const [elevators, setElevators] = useState(
@@ -16,7 +18,6 @@ function Building() {
   const [callFloor, setCallFloor] = useState(null)
   const [assignedElevator, setAssignedElevator] = useState(null)
 
-  // 추가: 엘리베이터 자동 이동
   useEffect(() => {
     if (callFloor === null || assignedElevator === null) {
       return
@@ -185,17 +186,35 @@ function Building() {
               호출
             </button>
 
+            {/* 수정: 층별 통로만 생성 */}
             {elevators.map(elevator => (
-              <div className="elevator-shaft" key={elevator.id}>
-                {elevator.currentFloor === floor && (
-                  <div className="elevator-car">
-                    E{elevator.id}
-                  </div>
-                )}
-              </div>
+              <div
+                className="elevator-shaft"
+                key={elevator.id}
+              />
             ))}
           </div>
         ))}
+
+        {/* 추가: 엘리베이터 전용 이동 영역 */}
+        <div className="elevator-layer">
+          {elevators.map(elevator => (
+            <div
+              className="elevator-track"
+              key={elevator.id}
+            >
+              <div
+                className="elevator-car"
+                style={{
+                  top: `${floors.indexOf(elevator.currentFloor) * FLOOR_HEIGHT + 4}px`
+                }}
+              >
+                E{elevator.id}
+              </div>
+            </div>
+          ))}
+        </div>
+
       </div>
     </section>
   )
