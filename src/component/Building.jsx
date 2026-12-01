@@ -1,11 +1,11 @@
 import './Building.css'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+
+// 수정: 컴포넌트 외부로 이동
+const floors = Array.from({ length: 26 }, (_, index) => 20 - index)
+  .filter(floor => floor !== 0)
 
 function Building() {
-  const floors = Array.from({ length: 26 }, (_, index) => 20 - index)
-    .filter(floor => floor !== 0)
-
-  // 수정: 엘리베이터 6대의 상태 관리
   const [elevators, setElevators] = useState(
     Array.from({ length: 6 }, (_, index) => ({
       id: index + 1,
@@ -13,15 +13,73 @@ function Building() {
     }))
   )
 
-  // 호출한 층의 상태 관리 
   const [callFloor, setCallFloor] = useState(null)
+  const [assignedElevator, setAssignedElevator] = useState(null)
 
-  // 엘레베이터 호출 하는 함수
-  function callElevator(floor){
-    setCallFloor(floor)
+  // 추가: 엘리베이터 자동 이동
+  useEffect(() => {
+    if (callFloor === null || assignedElevator === null) {
+      return
+    }
+
+    const interval = setInterval(() => {
+      setElevators(prevElevators =>
+        prevElevators.map(elevator => {
+          if (elevator.id !== assignedElevator) {
+            return elevator
+          }
+
+          const currentIndex = floors.indexOf(elevator.currentFloor)
+          const targetIndex = floors.indexOf(callFloor)
+
+          if (currentIndex === targetIndex) {
+            return elevator
+          }
+
+          const nextIndex = currentIndex < targetIndex
+            ? currentIndex + 1
+            : currentIndex - 1
+
+          return {
+            ...elevator,
+            currentFloor: floors[nextIndex]
+          }
+        })
+      )
+    }, 500)
+
+    return () => clearInterval(interval)
+
+  }, [callFloor, assignedElevator])
+
+  function getFloorDistance(start, end) {
+    return Math.abs(
+      floors.indexOf(start) - floors.indexOf(end)
+    )
   }
 
-  // 엘베 상승 함수
+  function callElevator(floor) {
+    setCallFloor(floor)
+
+    let nearestElevator = elevators[0]
+    let minDistance = getFloorDistance(
+      nearestElevator.currentFloor, floor
+    )
+
+    for (const elevator of elevators) {
+      const distance = getFloorDistance(
+        elevator.currentFloor, floor
+      )
+
+      if (distance < minDistance) {
+        minDistance = distance
+        nearestElevator = elevator
+      }
+    }
+
+    setAssignedElevator(nearestElevator.id)
+  }
+
   function moveUp(id) {
     setElevators(prevElevators =>
       prevElevators.map(elevator => {
@@ -43,7 +101,6 @@ function Building() {
     )
   }
 
-  // 엘베 하강 함수
   function moveDown(id) {
     setElevators(prevElevators =>
       prevElevators.map(elevator => {
@@ -69,18 +126,24 @@ function Building() {
     <section className="building">
       <h2>Building Simulator</h2>
 
-      {/* 호출한 층 표시 */}
-      <div>
+      <div className="call-info">
         호출 층: {
           callFloor === null
-          ? '호출 없음'
-          : callFloor < 0
-           ? `B${Math.abs(callFloor)}`
-           : `${callFloor}F`
+            ? '호출 없음'
+            : callFloor < 0
+              ? `B${Math.abs(callFloor)}`
+              : `${callFloor}F`
         }
       </div>
 
-      {/* 수정: 엘리베이터별 조작 버튼 */}
+      <div className="call-info">
+        배정 엘리베이터: {
+          assignedElevator === null
+            ? '배정 없음'
+            : `E${assignedElevator}`
+        }
+      </div>
+
       <div className="controls">
         {elevators.map(elevator => (
           <div key={elevator.id}>
@@ -99,8 +162,6 @@ function Building() {
 
       <div className="elevator-header">
         <span>FLOOR</span>
-
-        {/* 호출 버튼 열 */}
         <span>CALL</span>
 
         {elevators.map(elevator => (
@@ -112,11 +173,17 @@ function Building() {
         {floors.map(floor => (
           <div className="floor" key={floor}>
             <span className="floor-number">
-              {floor < 0 ? `B${Math.abs(floor)}` : `${floor}F`}
+              {floor < 0
+                ? `B${Math.abs(floor)}`
+                : `${floor}F`}
             </span>
 
-            {/* 층별 호출 버튼 */}
-            <button className='call-button' onClick={() => {callElevator(floor)}}>호출</button>
+            <button
+              className="call-button"
+              onClick={() => callElevator(floor)}
+            >
+              호출
+            </button>
 
             {elevators.map(elevator => (
               <div className="elevator-shaft" key={elevator.id}>
