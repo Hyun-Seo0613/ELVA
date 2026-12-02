@@ -17,6 +17,7 @@ function Building() {
 
   const [callFloor, setCallFloor] = useState(null)
   const [assignedElevator, setAssignedElevator] = useState(null)
+  const [status, setStatus] = useState('대기중')
 
   useEffect(() => {
     if (callFloor === null || assignedElevator === null) {
@@ -53,6 +54,28 @@ function Building() {
 
   }, [callFloor, assignedElevator])
 
+  // 도착 감지 로직 추가
+  useEffect(() => {
+    if (callFloor === null || assignedElevator === null) {
+      return
+    }
+
+    const elevator = elevators.find(
+      elevator => elevator.id === assignedElevator
+    )
+
+    if(elevator && elevator.currentFloor === callFloor) {
+      const timeout = setTimeout(() => {
+        setStatus('도착완료')
+        setCallFloor(null)
+        setAssignedElevator(null)
+      }, 500)
+
+      return() => clearTimeout(timeout)
+    }
+
+  }, [elevators, callFloor, assignedElevator])
+
   function getFloorDistance(start, end) {
     return Math.abs(
       floors.indexOf(start) - floors.indexOf(end)
@@ -61,6 +84,7 @@ function Building() {
 
   function callElevator(floor) {
     setCallFloor(floor)
+    setStatus('이동중')
 
     let nearestElevator = elevators[0]
     let minDistance = getFloorDistance(
@@ -126,6 +150,10 @@ function Building() {
   return (
     <section className="building">
       <h2>Building Simulator</h2>
+
+      <div className="call-info">
+        운행 상태: {status}
+      </div>
 
       <div className="call-info">
         호출 층: {
