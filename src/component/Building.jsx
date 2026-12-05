@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 const floors = Array.from({ length: 26 }, (_, index) => 20 - index)
   .filter(floor => floor !== 0)
 
-// 추가: 한 층의 높이
 const FLOOR_HEIGHT = 40
 
 function Building() {
@@ -19,6 +18,7 @@ function Building() {
   const [assignedElevator, setAssignedElevator] = useState(null)
   const [status, setStatus] = useState('대기중')
 
+  // 자동 이동 로직
   useEffect(() => {
     if (callFloor === null || assignedElevator === null) {
       return
@@ -54,34 +54,39 @@ function Building() {
 
   }, [callFloor, assignedElevator])
 
-  // 도착 감지 로직 추가
+  // 추가: 배정된 엘리베이터의 현재 층 가져오기
+  const assignedCurrentFloor = elevators.find(
+    elevator => elevator.id === assignedElevator
+  )?.currentFloor
+
+  // 수정: 도착 감지 로직 안정화
   useEffect(() => {
     if (callFloor === null || assignedElevator === null) {
       return
     }
 
-    const elevator = elevators.find(
-      elevator => elevator.id === assignedElevator
-    )
-
-    if(elevator && elevator.currentFloor === callFloor) {
+    // 수정: 현재 층과 호출 층 비교
+    if (assignedCurrentFloor === callFloor) {
       const timeout = setTimeout(() => {
         setStatus('도착완료')
         setCallFloor(null)
         setAssignedElevator(null)
       }, 500)
 
-      return() => clearTimeout(timeout)
+      return () => clearTimeout(timeout)
     }
 
-  }, [elevators, callFloor, assignedElevator])
+  }, [assignedCurrentFloor, callFloor, assignedElevator])
+  // 수정: 의존성 배열 변경
 
+  // 층 사이의 거리 계산
   function getFloorDistance(start, end) {
     return Math.abs(
       floors.indexOf(start) - floors.indexOf(end)
     )
   }
 
+  // 가장 가까운 엘리베이터 배정
   function callElevator(floor) {
     setCallFloor(floor)
     setStatus('이동중')
@@ -105,6 +110,7 @@ function Building() {
     setAssignedElevator(nearestElevator.id)
   }
 
+  // 수동 상승
   function moveUp(id) {
     setElevators(prevElevators =>
       prevElevators.map(elevator => {
@@ -126,6 +132,7 @@ function Building() {
     )
   }
 
+  // 수동 하강
   function moveDown(id) {
     setElevators(prevElevators =>
       prevElevators.map(elevator => {
@@ -214,7 +221,6 @@ function Building() {
               호출
             </button>
 
-            {/* 수정: 층별 통로만 생성 */}
             {elevators.map(elevator => (
               <div
                 className="elevator-shaft"
@@ -224,7 +230,7 @@ function Building() {
           </div>
         ))}
 
-        {/* 추가: 엘리베이터 전용 이동 영역 */}
+        {/* 엘리베이터 전용 이동 영역 */}
         <div className="elevator-layer">
           {elevators.map(elevator => (
             <div
